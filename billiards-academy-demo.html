@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Billiards Academy - App Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#171717;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px;-webkit-font-smoothing:antialiased}
+.phone-frame{width:430px;max-width:100%;background:#0A0A0A;border-radius:56px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,0.7);position:relative;height:932px;max-height:96vh;display:flex;flex-direction:column;border:8px solid #262626}
+.status-bar{height:44px;padding:0 32px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#737373;flex-shrink:0}
+.main-content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding-bottom:90px}
+.main-content::-webkit-scrollbar{width:0}
+.no-scrollbar::-webkit-scrollbar{width:0;height:0}
+/* Header */
+header{padding:16px 24px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:20}
+.switcher-wrap{position:relative}
+.switcher-btn{display:flex;align-items:center;gap:6px;background:rgba(38,38,38,0.5);border:1px solid rgba(64,64,64,0.5);border-radius:999px;padding:6px 12px 6px 14px;font-size:14px;font-weight:700;color:#34d399;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.switcher-btn:hover{background:rgba(38,38,38,0.8)}
+.switcher-arrow{font-size:12px;opacity:0.6;transition:transform 0.3s}
+.switcher-btn.open .switcher-arrow{transform:rotate(180deg)}
+.switcher-dropdown{display:none;position:absolute;top:100%;left:0;margin-top:8px;background:#262626;border:1px solid rgba(64,64,64,0.5);border-radius:16px;padding:6px;min-width:140px;z-index:200;box-shadow:0 10px 40px rgba(0,0,0,0.5);backdrop-filter:blur(24px)}
+.switcher-dropdown.show{display:block}
+.switcher-opt{width:100%;text-align:left;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;color:#a3a3a3;cursor:pointer;border:none;background:none;transition:all 0.15s}
+.switcher-opt:hover{background:rgba(255,255,255,0.05)}
+.switcher-opt.active{background:rgba(52,211,153,0.1);color:#34d399}
+.profile-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid #262626;flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+/* Hero */
+.hero{padding:8px 24px 24px;position:relative;overflow:hidden;min-height:280px}
+.hero-content{position:relative;z-index:10}
+.hero-badge{display:inline-block;background:#34d399;color:#000;font-size:10px;font-weight:700;padding:4px 8px;border-radius:4px;margin-bottom:8px;letter-spacing:1px;text-transform:uppercase}
+.hero h1{font-size:30px;font-weight:700;color:#fff;margin-bottom:4px}
+.hero-sub{font-size:12px;color:#737373;font-style:italic;font-weight:500}
+.hero-btn{display:inline-flex;align-items:center;gap:12px;margin-top:32px;background:#34d399;color:#000;border:none;padding:12px 24px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 32px rgba(52,211,153,0.2);transition:all 0.2s;position:relative;overflow:hidden}
+.hero-btn:hover{transform:scale(1.02);box-shadow:0 12px 40px rgba(52,211,153,0.3)}
+.hero-btn:active{transform:scale(0.97)}
+.hero-btn-arrow{display:inline-block;animation:pulse-x 1.5s infinite}
+@keyframes pulse-x{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.hero-bg-img{position:absolute;right:-16px;bottom:0;width:280px;height:320px;pointer-events:none}
+.hero-bg-img img{width:100%;height:100%;object-fit:cover;object-position:top;opacity:0.7;mask-image:linear-gradient(to right,transparent 0%,black 30%,black 80%,transparent 100%)}
+.hero-bg-img .grad{position:absolute;inset:0;background:linear-gradient(to top,#0A0A0A 10%,transparent 60%)}
+/* Promotion */
+.promo{padding:0 24px;margin-top:24px}
+.promo-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.promo-header h2{font-size:14px;font-weight:700;color:#fff}
+.promo-header span{font-size:10px;color:#737373;font-weight:500;cursor:pointer}
+.promo-card{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:32px;padding:16px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;backdrop-filter:blur(8px)}
+.promo-img{width:80px;height:80px;border-radius:16px;overflow:hidden;flex-shrink:0;border:1px solid rgba(64,64,64,0.5)}
+.promo-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.3s}
+.promo-card:hover .promo-img img{transform:scale(1.1)}
+.promo-info{flex:1}
+.promo-info h3{font-weight:700;color:#fff;font-size:14px;line-height:1.3;margin-bottom:4px}
+.promo-info p{font-size:10px;color:#737373;margin-bottom:8px}
+.promo-users{display:flex;align-items:center;gap:8px}
+.promo-avatars{display:flex}
+.promo-avatars div{width:16px;height:16px;border-radius:50%;border:2px solid #262626;overflow:hidden;margin-left:-6px;background:#404040}
+.promo-avatars div:first-child{margin-left:0}
+.promo-avatars img{width:100%;height:100%;object-fit:cover}
+.promo-users span{font-size:9px;color:#34d399;font-weight:500}
+.promo-btn{background:rgba(52,211,153,0.1);color:#34d399;font-size:10px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.2);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.promo-btn:hover{background:rgba(52,211,153,0.2)}
+/* Main Tabs */
+.main-tabs-wrap{padding:0 24px;margin-top:40px}
+.main-tabs{display:flex;gap:32px;border-bottom:1px solid #262626;margin-bottom:24px}
+.main-tab{background:none;border:none;font-size:14px;font-weight:700;color:#737373;padding-bottom:12px;cursor:pointer;position:relative;transition:color 0.2s}
+.main-tab.active{color:#34d399}
+.main-tab-underline{position:absolute;bottom:0;left:0;right:0;height:2px;background:#34d399}
+/* Sub Tabs */
+.sub-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:24px}
+.sub-tabs::-webkit-scrollbar{height:0}
+.sub-btn{flex-shrink:0;padding:8px 16px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.sub-btn.inactive{background:rgba(38,38,38,0.5);color:#737373;border-color:transparent}
+.sub-btn.active{background:rgba(52,211,153,0.1);color:#34d399;border-color:rgba(52,211,153,0.3)}
+.sub-btn:hover.inactive{background:rgba(38,38,38,0.8)}
+/* Content panels */
+.content-panel{display:none;min-height:300px;padding-bottom:40px}
+.content-panel.active{display:block}
+/* Event filter */
+.event-filter{display:flex;gap:16px;margin-bottom:8px;overflow-x:auto;padding-bottom:4px;align-items:center}
+.event-filter::-webkit-scrollbar{height:0}
+.filter-btn{background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:color 0.2s}
+.filter-btn.active{color:#34d399}
+.filter-btn:not(.active){color:#737373}
+.region-picker{position:relative;margin-left:auto}
+.region-btn{background:#262626;padding:4px 8px;border-radius:4px;font-size:9px;color:#a3a3a3;display:flex;align-items:center;gap:4px;border:1px solid #404040;cursor:pointer}
+.region-dropdown{display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#262626;border:1px solid #404040;border-radius:8px;padding:4px;min-width:80px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.region-dropdown.show{display:block}
+.region-opt{width:100%;text-align:left;padding:4px 8px;border-radius:4px;font-size:9px;color:#a3a3a3;cursor:pointer;border:none;background:none;transition:all 0.15s}
+.region-opt:hover{background:rgba(255,255,255,0.05)}
+.region-opt.active{background:rgba(52,211,153,0.1);color:#34d399}
+/* Knowledge card */
+.know-card{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:32px;overflow:hidden;margin-bottom:16px;cursor:pointer;transition:all 0.2s}
+.know-card:hover{background:rgba(38,38,38,0.5)}
+.know-card:active{transform:scale(0.98)}
+.know-video{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.know-video img{width:100%;height:100%;object-fit:cover;opacity:0.6}
+.know-play{position:absolute;width:64px;height:64px;background:rgba(255,255,255,0.05);backdrop-filter:blur(24px);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.2);cursor:pointer;transition:all 0.2s}
+.know-play:hover{transform:scale(1.1)}
+.know-play::after{content:'';width:0;height:0;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:4px}
+.know-badge{position:absolute;top:16px;left:16px;background:#34d399;color:#000;font-size:9px;font-weight:700;padding:4px 8px;border-radius:4px;text-transform:uppercase}
+.know-body{padding:20px}
+.know-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.know-body h4{font-weight:700;color:#fff;font-size:18px;line-height:1.2}
+.know-views{font-size:10px;color:#737373;background:#262626;padding:4px 8px;border-radius:4px}
+.know-desc{font-size:11px;color:#a3a3a3;line-height:1.6;margin-bottom:24px}
+.know-items{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.know-item{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(38,38,38,0.4);border-radius:16px;cursor:pointer;transition:all 0.2s;border:1px solid transparent}
+.know-item:hover{background:rgba(52,211,153,0.05);border-color:rgba(52,211,153,0.2)}
+.know-item-num{width:28px;height:28px;border-radius:8px;background:#262626;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#34d399;border:1px solid rgba(64,64,64,0.5);flex-shrink:0}
+.know-item span{font-size:13px;font-weight:600;color:#d4d4d4;transition:color 0.2s}
+.know-item:hover span{color:#fafafa}
+.know-item-arrow{font-size:12px;color:#525252;margin-left:auto}
+.know-item:hover .know-item-arrow{color:#34d399}
+.know-footer{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid #262626}
+.know-tutor{display:flex;align-items:center;gap:10px}
+.know-tutor-img{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1px solid #404040}
+.know-tutor-img img{width:100%;height:100%;object-fit:cover}
+.know-tutor-name{font-size:12px;color:#fff;font-weight:700}
+.know-tutor-title{font-size:9px;color:#737373;font-weight:500}
+.know-unlock{background:#34d399;color:#000;border:none;padding:10px 20px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(52,211,153,0.1);transition:all 0.2s}
+.know-unlock:hover{background:#34d399;box-shadow:0 8px 24px rgba(52,211,153,0.2)}
+/* News card */
+.news-card{display:flex;gap:16px;padding:16px;background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:24px;margin-bottom:14px;cursor:pointer;transition:all 0.2s}
+.news-card:hover{background:rgba(38,38,38,0.5)}
+.news-card:active{transform:scale(0.98)}
+.news-img-wrap{width:80px;height:80px;border-radius:16px;overflow:hidden;flex-shrink:0;border:1px solid rgba(64,64,64,0.5);background:#262626}
+.news-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform 0.3s}
+.news-card:hover .news-img-wrap img{transform:scale(1.05)}
+.news-info{flex:1;display:flex;flex-direction:column;justify-content:center}
+.news-tags{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.news-tag{font-size:9px;color:#34d399;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.news-region{font-size:8px;background:#262626;padding:2px 6px;border-radius:4px;color:#737373;font-weight:500}
+.news-card h4{font-size:14px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:6px;transition:color 0.2s}
+.news-card:hover h4{color:#fafafa}
+.news-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#737373;font-weight:500}
+/* Star news card */
+.star-news-card{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:28px;padding:20px;margin-bottom:14px;cursor:pointer;transition:all 0.2s}
+.star-news-card:hover{background:rgba(38,38,38,0.5);border-color:#404040}
+.star-news-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.star-news-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1px solid #404040}
+.star-news-avatar img{width:100%;height:100%;object-fit:cover}
+.star-news-name{font-size:10px;font-weight:700;color:#a3a3a3}
+.star-news-date{font-size:9px;color:#525252;margin-left:auto}
+.star-news-badge{display:inline-block;font-size:8px;padding:2px 6px;background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);border-radius:8px;margin-bottom:6px;font-weight:500}
+.star-news-card h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1.3;transition:color 0.2s;font-style:italic}
+.star-news-card:hover h4{color:#fafafa}
+.star-news-desc{font-size:10px;color:#737373;line-height:1.6}
+/* Announce card */
+.announce-card{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:24px;padding:20px;margin-bottom:12px;cursor:pointer;transition:all 0.2s}
+.announce-card:hover{background:rgba(38,38,38,0.5)}
+.announce-badge{display:inline-block;font-size:9px;padding:4px 8px;background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);border-radius:8px;font-weight:700}
+.announce-date{font-size:10px;color:#737373;font-weight:500;margin-left:8px}
+.announce-card h4{font-size:14px;font-weight:700;color:#fff;margin-top:10px;margin-bottom:12px;line-height:1.3}
+.announce-footer{display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid #262626}
+.announce-link{font-size:10px;color:#34d399;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:transform 0.2s}
+.announce-link:hover{transform:translateX(2px)}
+/* Partner card */
+.partner-card{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:32px;padding:20px;margin-bottom:14px;cursor:pointer;transition:all 0.2s}
+.partner-card:hover{background:rgba(38,38,38,0.5)}
+.partner-top{display:flex;gap:16px;align-items:flex-start}
+.partner-avatar{width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid #404040;transition:border-color 0.2s}
+.partner-card:hover .partner-avatar{border-color:rgba(52,211,153,0.2)}
+.partner-avatar img{width:100%;height:100%;object-fit:cover}
+.partner-info{flex:1}
+.partner-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.partner-header h4{font-size:14px;font-weight:700;color:#fff}
+.partner-tags{display:flex;gap:4px}
+.partner-tag{font-size:8px;padding:2px 6px;background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);border-radius:4px}
+.partner-role{font-size:10px;color:rgba(52,211,153,0.7);font-weight:700;margin-bottom:6px;letter-spacing:1px;text-transform:uppercase}
+.partner-bio{font-size:10px;color:#737373;line-height:1.6;font-style:italic}
+.partner-footer{display:flex;justify-content:flex-end;margin-top:16px}
+.partner-btn{background:rgba(38,38,38,0.5);border:1px solid #404040;border-radius:999px;padding:8px 24px;font-size:10px;font-weight:700;color:#a3a3a3;cursor:pointer;transition:all 0.2s}
+.partner-btn:hover{color:#34d399;border-color:rgba(52,211,153,0.3)}
+/* Bottom Nav */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:82px;background:rgba(10,10,10,0.8);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);border-top:1px solid rgba(38,38,38,0.5);display:flex;align-items:center;justify-content:space-around;padding:0 24px;z-index:30;border-radius:0 0 48px 48px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:#525252;transition:color 0.2s;padding:4px}
+.nav-item.active{color:#34d399}
+.nav-item svg{width:20px;height:20px}
+.nav-item span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.home-indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:128px;height:4px;background:#262626;border-radius:999px}
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:500;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#0A0A0A;border:1px solid #262626;border-radius:28px;width:400px;max-width:90%;max-height:80vh;overflow-y:auto;padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.modal-box::-webkit-scrollbar{width:4px}
+.modal-box::-webkit-scrollbar-thumb{background:#404040;border-radius:999px}
+.modal-header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(10,10,10,0.9);backdrop-filter:blur(24px);border-bottom:1px solid #262626;z-index:10}
+.modal-back{width:40px;height:40px;border-radius:50%;background:#262626;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;transition:background 0.2s}
+.modal-back:hover{background:#333}
+.modal-header-title{font-size:14px;font-weight:700;color:#fff}
+.modal-spacer{width:40px}
+.modal-body{padding:20px;color:#d4d4d4;font-size:13px;line-height:1.8;white-space:pre-wrap}
+/* Pan Encyclopedia Modal */
+.pan-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:600;overflow-y:auto}
+.pan-modal.show{display:block}
+.pan-modal-inner{width:430px;max-width:100%;margin:0 auto;min-height:100vh;background:#0A0A0A;position:relative}
+.pan-header{position:sticky;top:0;z-index:10;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,10,0.8);backdrop-filter:blur(24px)}
+.pan-close{width:40px;height:40px;border-radius:50%;background:#262626;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;transition:background 0.2s}
+.pan-close:hover{background:#333}
+.pan-hero{position:relative;aspect-ratio:3/4;overflow:hidden;margin:0 24px;border-radius:40px;margin-bottom:32px}
+.pan-hero img{width:100%;height:100%;object-fit:cover}
+.pan-hero-grad{position:absolute;inset:0;background:linear-gradient(to top,#0A0A0A 20%,transparent 60%)}
+.pan-hero-text{position:absolute;bottom:32px;left:32px}
+.pan-hero-text h2{font-size:36px;font-weight:800;color:#fff;margin-bottom:8px}
+.pan-hero-text p{color:#34d399;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.pan-section{padding:0 24px;margin-bottom:32px}
+.pan-section-title{font-size:12px;font-weight:700;color:#737373;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.pan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pan-grid-item{background:rgba(38,38,38,0.3);border:1px solid #262626;border-radius:24px;padding:16px}
+.pan-grid-label{font-size:10px;color:#737373;margin-bottom:4px}
+.pan-grid-value{font-size:14px;font-weight:700;color:#fff}
+.pan-timeline{display:flex;flex-direction:column;gap:16px}
+.pan-timeline-item{display:flex;gap:16px}
+.pan-timeline-year{color:#34d399;font-weight:700;font-size:12px;flex-shrink:0;padding-top:2px}
+.pan-timeline-desc{color:#a3a3a3;font-size:12px;line-height:1.6}
+.pan-tags{display:flex;gap:8px;flex-wrap:wrap}
+.pan-tag{font-size:10px;padding:6px 12px;background:rgba(52,211,153,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);border-radius:8px;font-weight:700}
+.pan-bio-text{color:#a3a3a3;font-size:12px;line-height:1.8;margin-bottom:16px}
+
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>14:20</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div style="width:16px;height:16px;border-radius:50%;background:#262626"></div>
+      <div style="width:16px;height:16px;border-radius:50%;background:#262626"></div>
+    </div>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <!-- Header -->
+    <header>
+      <div class="switcher-wrap">
+        <button class="switcher-btn" id="switcherBtn" onclick="toggleSwitcher()">
+          <span id="switcherLabel">台球</span>
+          <span class="switcher-arrow">▾</span>
+        </button>
+        <div class="switcher-dropdown" id="switcherDropdown">
+          <button class="switcher-opt active" data-app="billiards" onclick="switchApp('billiards')">台球</button>
+          <button class="switcher-opt" data-app="english" onclick="switchApp('english')">英语</button>
+          <button class="switcher-opt" data-app="women" onclick="switchApp('women')">女性成长</button>
+        </div>
+      </div>
+      <div class="profile-avatar">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop" alt="Profile">
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">AI对话训练</div>
+        <h1>开始对话</h1>
+        <p class="hero-sub">对话内容：进攻选择与思路</p>
+        <button class="hero-btn" onclick="showModal('🎱 AI对话训练','对话主题：进攻选择与思路\n\n与潘晓婷AI进行实战场景对话，模拟真实比赛中的进攻决策与战术分析。\n\n功能亮点：\n• 多种实战场景模拟\n• 实时战术分析与反馈\n• 个性化训练建议\n\n（此为产品demo演示）')">
+          <span>即刻对话</span>
+          <span class="hero-btn-arrow">›</span>
+        </button>
+      </div>
+      <div class="hero-bg-img">
+        <img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=400&h=500&fit=crop" alt="Pan Xiaoting">
+        <div class="grad"></div>
+      </div>
+    </section>
+
+    <!-- Promotion -->
+    <section class="promo">
+      <div class="promo-header">
+        <h2>🔥 大家都在学</h2>
+        <span>查看更多</span>
+      </div>
+      <div class="promo-card">
+        <div class="promo-img">
+          <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=200&h=200&fit=crop" alt="Course">
+        </div>
+        <div class="promo-info">
+          <h3>世界冠军陪你打台球</h3>
+          <p>90天冠军特训营计划</p>
+          <div class="promo-users">
+            <div class="promo-avatars">
+              <div><img src="https://i.pravatar.cc/100?u=user1" alt="u"></div>
+              <div><img src="https://i.pravatar.cc/100?u=user2" alt="u"></div>
+              <div><img src="https://i.pravatar.cc/100?u=user3" alt="u"></div>
+            </div>
+            <span>1.2k+ 人正在练</span>
+          </div>
+        </div>
+        <button class="promo-btn">去学习</button>
+      </div>
+    </section>
+
+    <!-- Main Tabs: Knowledge vs News -->
+    <section class="main-tabs-wrap">
+      <div class="main-tabs">
+        <button class="main-tab active" data-section="knowledge" onclick="switchMainSection('knowledge')">
+          知识点学习
+          <div class="main-tab-underline" id="knowledgeUnderline"></div>
+        </button>
+        <button class="main-tab" data-section="news" onclick="switchMainSection('news')">
+          台球资讯
+        </button>
+      </div>
+
+      <!-- Sub Tabs & Content -->
+      <div id="knowledgeTabContent">
+        <div class="sub-tabs" id="knowledgeSubTabs">
+          <button class="sub-btn active" data-sub="basic" onclick="switchSub('knowledge','basic')">基础入门</button>
+          <button class="sub-btn inactive" data-sub="stroke" onclick="switchSub('knowledge','stroke')">杆法技巧</button>
+          <button class="sub-btn inactive" data-sub="positioning" onclick="switchSub('knowledge','positioning')">走位教学</button>
+          <button class="sub-btn inactive" data-sub="analysis" onclick="switchSub('knowledge','analysis')">实战拆解</button>
+          <button class="sub-btn inactive" data-sub="equipment" onclick="switchSub('knowledge','equipment')">器材知识</button>
+        </div>
+        <div id="knowledgeContent">
+          <!-- Basic -->
+          <div class="content-panel active" id="knowledge-basic">
+            <div class="know-card" onclick="showModal('🎯 基础入门：握杆与站姿全解析','🎬 潘晓婷 · 基础入门课程\n\n本课程包含握杆姿势入门、站姿基础、架杆手法、出杆动作、瞄准技巧、发力控制等六个基础模块。\n\n📌 课程大纲：\n1. 握杆姿势与手型\n2. 站姿重心平衡\n3. 架杆手法详解\n4. 出杆动作分解\n5. 瞄准方法入门\n6. 发力控制基础\n\n⏱ 时长：12:34\n🎯 难度：★☆☆☆☆\n\n（此为产品demo演示）')">
+              <div class="know-video">
+                <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=800&fit=crop" alt="Video">
+                <div class="know-play"></div>
+                <div class="know-badge">精选课程</div>
+              </div>
+              <div class="know-body">
+                <div class="know-top">
+                  <h4>基础入门全解析</h4>
+                  <span class="know-views">2.4w次观看</span>
+                </div>
+                <p class="know-desc">掌握握杆、站姿、架杆、出杆、瞄准、发力等核心基本功</p>
+                <div class="know-items">
+                  <div class="know-item"><div class="know-item-num">1</div><span>握杆要领</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">2</div><span>站姿标准</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">3</div><span>架杆手势</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">4</div><span>稳定出杆</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">5</div><span>精准瞄准</span><span class="know-item-arrow">›</span></div>
+                </div>
+                <div class="know-footer">
+                  <div class="know-tutor">
+                    <div class="know-tutor-img"><img src="https://i.pravatar.cc/100?u=pan" alt="Pan"></div>
+                    <div><div class="know-tutor-name">潘晓婷</div><div class="know-tutor-title">职业九球选手</div></div>
+                  </div>
+                  <button class="know-unlock" onclick="event.stopPropagation();showModal('🔓 课程解锁','该课程将通过VIP订阅服务解锁。\n\n包含完整视频教学、课后练习计划、一对一答疑等权益。\n\n（此为产品demo演示）')">立即解锁</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Stroke -->
+          <div class="content-panel" id="knowledge-stroke">
+            <div class="know-card" onclick="showModal('⬆️ 杆法技巧：高杆与低杆','🎬 潘晓婷 · 杆法技巧\n\n涵盖：高杆（跟杆）技巧、低杆（拉杆）技巧、发力方式及实战应用场景。\n\n📌 课程内容：\n1. 高杆击球点与发力\n2. 低杆击球点与发力\n3. 高杆实战应用\n4. 低杆实战应用\n5. 高低杆组合训练\n\n⏱ 时长：14:10\n🎯 难度：★★★☆☆\n\n（此为产品demo演示）')">
+              <div class="know-video">
+                <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=800&fit=crop" alt="Video">
+                <div class="know-play"></div>
+                <div class="know-badge">精选课程</div>
+              </div>
+              <div class="know-body">
+                <div class="know-top"><h4>杆法技巧全攻略</h4><span class="know-views">3.1w次观看</span></div>
+                <p class="know-desc">深入学习高杆、低杆、加塞、跳杆、拉杆、定杆、跟杆</p>
+                <div class="know-items">
+                  <div class="know-item"><div class="know-item-num">1</div><span>高杆推杆</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">2</div><span>低杆缩杆</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">3</div><span>左右加塞</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">4</div><span>跳杆入门</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">5</div><span>定杆控制</span><span class="know-item-arrow">›</span></div>
+                </div>
+                <div class="know-footer">
+                  <div class="know-tutor">
+                    <div class="know-tutor-img"><img src="https://i.pravatar.cc/100?u=pan" alt="Pan"></div>
+                    <div><div class="know-tutor-name">潘晓婷</div><div class="know-tutor-title">职业九球选手</div></div>
+                  </div>
+                  <button class="know-unlock" onclick="event.stopPropagation();showModal('🔓 课程解锁','该课程将通过VIP订阅服务解锁。')">立即解锁</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Positioning -->
+          <div class="content-panel" id="knowledge-positioning">
+            <div class="know-card" onclick="showModal('🔄 走位教学：一库与二库走位','🎬 潘晓婷 · 走位教学\n\n涵盖：一库走位原理、二库走位技巧、K球、母球控制、线路规划、连续进攻。\n\n📌 课程内容：\n1. 一库走位基本原理\n2. 二库走位技巧\n3. K球时机\n4. 连续清杆技巧\n5. 母球线路规划\n\n⏱ 时长：17:05\n🎯 难度：★★★★☆\n\n（此为产品demo演示）')">
+              <div class="know-video">
+                <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=800&fit=crop" alt="Video">
+                <div class="know-play"></div>
+                <div class="know-badge">精选课程</div>
+              </div>
+              <div class="know-body">
+                <div class="know-top"><h4>走位教学深度课</h4><span class="know-views">1.8w次观看</span></div>
+                <p class="know-desc">解析一库走位、二库走位、K球、母球控制、线路规划、连续进攻</p>
+                <div class="know-items">
+                  <div class="know-item"><div class="know-item-num">1</div><span>母球线路规划</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">2</div><span>一库反弹路径</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">3</div><span>K球时机</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">4</div><span>连续清杆技巧</span><span class="know-item-arrow">›</span></div>
+                </div>
+                <div class="know-footer">
+                  <div class="know-tutor">
+                    <div class="know-tutor-img"><img src="https://i.pravatar.cc/100?u=pan" alt="Pan"></div>
+                    <div><div class="know-tutor-name">潘晓婷</div><div class="know-tutor-title">职业九球选手</div></div>
+                  </div>
+                  <button class="know-unlock" onclick="event.stopPropagation();showModal('🔓 课程解锁','该课程将通过VIP订阅服务解锁。')">立即解锁</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Analysis -->
+          <div class="content-panel" id="knowledge-analysis">
+            <div class="know-card" onclick="showModal('🏆 实战拆解：关键球复盘','🎬 潘晓婷 · 实战拆解\n\n涵盖：关键球复盘、失误分析、心理博弈、经典翻盘。\n\n📌 课程内容：\n1. 职业赛关键球复盘\n2. 失误深层分析\n3. 心理素质建设\n4. 经典逆转案例\n\n⏱ 时长：22:10\n🎯 难度：★★★★☆\n\n（此为产品demo演示）')">
+              <div class="know-video">
+                <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=800&fit=crop" alt="Video">
+                <div class="know-play"></div>
+                <div class="know-badge">精选课程</div>
+              </div>
+              <div class="know-body">
+                <div class="know-top"><h4>实战拆解精讲</h4><span class="know-views">2.2w次观看</span></div>
+                <p class="know-desc">实战中的关键球复盘、失误分析、心理博弈、经典翻盘</p>
+                <div class="know-items">
+                  <div class="know-item"><div class="know-item-num">1</div><span>关键球复盘分析</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">2</div><span>常见失误解析</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">3</div><span>心理博弈技巧</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">4</div><span>经典翻盘案例</span><span class="know-item-arrow">›</span></div>
+                </div>
+                <div class="know-footer">
+                  <div class="know-tutor">
+                    <div class="know-tutor-img"><img src="https://i.pravatar.cc/100?u=pan" alt="Pan"></div>
+                    <div><div class="know-tutor-name">潘晓婷</div><div class="know-tutor-title">职业九球选手</div></div>
+                  </div>
+                  <button class="know-unlock" onclick="event.stopPropagation();showModal('🔓 课程解锁','该课程将通过VIP订阅服务解锁。')">立即解锁</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Equipment -->
+          <div class="content-panel" id="knowledge-equipment">
+            <div class="know-card" onclick="showModal('🏏 器材知识：球杆选择指南','🎬 潘晓婷 · 器材知识\n\n涵盖：选购球杆、皮头硬度选择、巧粉区别、杆法与器材关系、球桌维护。\n\n📌 课程内容：\n1. 球杆选购指南\n2. 皮头硬度对照\n3. 球杆传力解析\n4. 球桌保养知识\n\n⏱ 时长：13:00\n🎯 难度：★☆☆☆☆\n\n（此为产品demo演示）')">
+              <div class="know-video">
+                <img src="https://images.unsplash.com/photo-1544117518-30ed0f78ddab?w=800&fit=crop" alt="Video">
+                <div class="know-play"></div>
+                <div class="know-badge">精选课程</div>
+              </div>
+              <div class="know-body">
+                <div class="know-top"><h4>器材知识百科</h4><span class="know-views">1.5w次观看</span></div>
+                <p class="know-desc">选购球杆、皮头硬度、巧粉区别、杆法器材关系、球桌维护</p>
+                <div class="know-items">
+                  <div class="know-item"><div class="know-item-num">1</div><span>球杆选购指南</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">2</div><span>皮头硬度对照</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">3</div><span>球杆传力解析</span><span class="know-item-arrow">›</span></div>
+                  <div class="know-item"><div class="know-item-num">4</div><span>免漆杆与涂漆杆</span><span class="know-item-arrow">›</span></div>
+                </div>
+                <div class="know-footer">
+                  <div class="know-tutor">
+                    <div class="know-tutor-img"><img src="https://i.pravatar.cc/100?u=pan" alt="Pan"></div>
+                    <div><div class="know-tutor-name">潘晓婷</div><div class="know-tutor-title">职业九球选手</div></div>
+                  </div>
+                  <button class="know-unlock" onclick="event.stopPropagation();showModal('🔓 课程解锁','该课程将通过VIP订阅服务解锁。')">立即解锁</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="newsTabContent" style="display:none">
+        <div class="sub-tabs" id="newsSubTabs">
+          <button class="sub-btn active" data-sub="events" onclick="switchSub('news','events')">赛事</button>
+          <button class="sub-btn inactive" data-sub="stars" onclick="switchSub('news','stars')">人物快讯</button>
+          <button class="sub-btn inactive" data-sub="announcements" onclick="switchSub('news','announcements')">官方公告</button>
+          <button class="sub-btn inactive" data-sub="partners" onclick="switchSub('news','partners')">师资</button>
+        </div>
+        <div id="newsContent">
+          <!-- Events -->
+          <div class="content-panel active" id="news-events">
+            <div class="event-filter">
+              <button class="filter-btn active" onclick="filterEvent(this)">热门</button>
+              <button class="filter-btn" onclick="filterEvent(this)">国内</button>
+              <button class="filter-btn" onclick="filterEvent(this)">国际</button>
+              <button class="filter-btn" onclick="filterEvent(this)">战报</button>
+              <div class="region-picker" id="regionPicker" style="display:none">
+                <button class="region-btn" onclick="toggleRegion()" id="regionBtn">全部地区 ▾</button>
+                <div class="region-dropdown" id="regionDropdown">
+                  <button class="region-opt active" onclick="selectRegion(this,'全部地区', '全部')">全部地区</button>
+                  <button class="region-opt" onclick="selectRegion(this,'北京', '北京体育赛事')">北京</button>
+                  <button class="region-opt" onclick="selectRegion(this,'上海', '上海台球赛事')">上海</button>
+                  <button class="region-opt" onclick="selectRegion(this,'广东', '广东台球赛事')">广东</button>
+                  <button class="region-opt" onclick="selectRegion(this,'四川', '四川台球赛事')">四川</button>
+                  <button class="region-opt" onclick="selectRegion(this,'江苏', '江苏台球赛事')">江苏</button>
+                  <button class="region-opt" onclick="selectRegion(this,'浙江', '浙江台球赛事')">浙江</button>
+                  <button class="region-opt" onclick="selectRegion(this,'河北', '河北台球赛事')">河北</button>
+                </div>
+              </div>
+            </div>
+            <div class="news-card" onclick="showModal('🏆 2024 中式台球大师赛','2024中式台球大师赛在河北开幕。来自全国各地的128名选手齐聚一堂，争夺本赛季首个分站赛冠军。\n\n比赛采用双败淘汰制，正赛阶段全程电视直播。\n\n🏆 冠军奖金：50万元\n📍 比赛地点：河北体育馆\n📅 比赛时间：5月17日-25日\n\n（此为产品demo演示）')">
+              <div class="news-img-wrap"><img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=200&h=200&fit=crop&q=1" alt="Event"></div>
+              <div class="news-info">
+                <div class="news-tags"><span class="news-tag">国内</span><span class="news-region">河北</span></div>
+                <h4>2024 中式台球大师赛开幕</h4>
+                <div class="news-meta"><span>5月17日</span><span>1.2w 阅读</span></div>
+              </div>
+            </div>
+            <div class="news-card" onclick="showModal('🌍 特鲁姆普状态神勇 挺入决赛','贾德·特鲁姆普在刚刚结束的半决赛中以6:2战胜对手马克·艾伦，成功挺进决赛。\n\n比赛中特鲁姆普打出两杆破百，状态火热。决赛将迎战尼尔·罗伯逊。\n\n📍 地点：伦敦亚历山德拉宫\n📊 半决赛比分：6-2\n\n（此为产品demo演示）')">
+              <div class="news-img-wrap"><img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=200&h=200&fit=crop&q=2" alt="Event"></div>
+              <div class="news-info">
+                <div class="news-tags"><span class="news-tag">国际</span><span class="news-region">伦敦</span></div>
+                <h4>特鲁姆普状态神勇 挺入决赛</h4>
+                <div class="news-meta"><span>5月16日</span><span>3.4w 阅读</span></div>
+              </div>
+            </div>
+            <div class="news-card" onclick="showModal('📊 斯诺克世锦赛战报','2024斯诺克世锦赛传来最新战报。丁俊晖在与奥沙利文的比赛中以12:13惜败，遗憾止步八强。\n\n比赛中丁俊晖一度以12:11率先拿到赛点，但随后奥沙利文连扳两局实现逆转。\n\n📊 最终比分：12-13\n📍 地点：谢菲尔德克鲁斯堡剧院\n\n（此为产品demo演示）')">
+              <div class="news-img-wrap"><img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=200&h=200&fit=crop&q=3" alt="Event"></div>
+              <div class="news-info">
+                <div class="news-tags"><span class="news-tag">战报</span><span class="news-region">谢菲尔德</span></div>
+                <h4>斯诺克世锦赛战报：丁俊晖憾负</h4>
+                <div class="news-meta"><span>5月15日</span><span>5.6w 阅读</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Stars -->
+          <div class="content-panel" id="news-stars">
+            <div class="star-news-card" onclick="showModal('🚀 奥沙利文专访','奥沙利文：正在享受职业生涯的每一个瞬间\n\n"火箭"在最近的采访中表示，当下的竞技状态让他感到前所未有的放松，暂时不考虑退役时间表。\n\n"我现在的打法更加随性，不再追求完美，反而打出了很多精彩的球。"奥沙利文说。\n\n他还在采访中分享了对年轻选手的建议："享受比赛，不要被结果束缚。"\n\n（此为产品demo演示）')">
+              <div class="star-news-top">
+                <div class="star-news-avatar"><img src="https://i.pravatar.cc/150?u=ronnie" alt="R"></div>
+                <span class="star-news-name">奥沙利文</span>
+                <span class="star-news-date">2小时前</span>
+              </div>
+              <span class="star-news-badge">人物近况</span>
+              <h4>奥沙利文：正在享受职业生涯的每一个瞬间</h4>
+              <p class="star-news-desc">"火箭"在最近的采访中表示，当下的竞技状态让他感到前所未有的放松，暂时不考虑退役时间表。</p>
+            </div>
+            <div class="star-news-card" onclick="showModal('🇨🇳 丁俊晖现身上海','丁俊晖现身上海，助阵青少年台球锦标赛\n\n中国斯诺克领军人物丁俊晖近日走近基层，为学球的孩子们现场示范杆法，并分享了心路历程。\n\n"看到这些孩子对台球的热爱，让我想起了自己小时候。"丁俊晖表示将继续推动中国青少年台球运动发展。\n\n活动现场，丁俊晖还与小朋友们进行了互动比赛。\n\n（此为产品demo演示）')">
+              <div class="star-news-top">
+                <div class="star-news-avatar"><img src="https://i.pravatar.cc/150?u=ding" alt="D"></div>
+                <span class="star-news-name">丁俊晖</span>
+                <span class="star-news-date">昨天</span>
+              </div>
+              <span class="star-news-badge">公益活动</span>
+              <h4>丁俊晖现身上海，助阵青少年台球锦标赛</h4>
+              <p class="star-news-desc">中国斯诺克领军人物丁俊晖近日走近基层，为学球的孩子们现场示范杆法，并分享了心路历程。</p>
+            </div>
+            <div class="star-news-card" onclick="showModal('🎯 特鲁姆普访谈','特鲁姆普：每天8小时高强度训练是获胜关键\n\n本赛季表现神勇的特鲁姆普透露，他在体能和基本功训练上的投入是常人难以想象的。\n\n"每天至少8小时的训练，包括基础杆法、体能训练和战术分析。"特鲁姆普在独家访谈中说道。\n\n他认为台球是一项需要全身心投入的运动，任何松懈都会在比赛中暴露出来。\n\n（此为产品demo演示）')">
+              <div class="star-news-top">
+                <div class="star-news-avatar"><img src="https://i.pravatar.cc/150?u=trump" alt="T"></div>
+                <span class="star-news-name">特鲁姆普</span>
+                <span class="star-news-date">3天前</span>
+              </div>
+              <span class="star-news-badge">独家访谈</span>
+              <h4>特鲁姆普：每天8小时高强度训练是获胜关键</h4>
+              <p class="star-news-desc">本赛季表现神勇的特鲁姆普透露，他在体能和基本功训练上的投入是常人难以想象的。</p>
+            </div>
+          </div>
+          <!-- Announcements -->
+          <div class="content-panel" id="news-announcements">
+            <div class="announce-card" onclick="showModal('📢 中国台球协会通知','中国台球协会关于赛事规则更新的通知\n\n2024年5月10日\n\n为进一步规范国内台球赛事管理，中国台球协会发布以下更新：\n\n1. 新增赛事安全管理办法\n2. 调整选手注册流程\n3. 更新参赛资格审查标准\n4. 完善赛事申诉机制\n\n以上规定自2024年6月1日起执行。\n\n（此为产品demo演示）')">
+              <div><span class="announce-badge">公告</span><span class="announce-date">2024-05-10</span></div>
+              <h4>中国台球协会关于赛事规则更新的通知</h4>
+              <div class="announce-footer"><span class="announce-link">立即查看 ›</span></div>
+            </div>
+            <div class="announce-card" onclick="showModal('📊 世界排名积分规则修订','世界排名积分规则修订说明\n\n2024年5月8日\n\n世界台球联合会公布最新排名积分规则调整：\n\n1. 排名赛冠军积分由10000调整至12000分\n2. 引入状态加分机制\n3. 取消部分低级别赛事积分\n4. 增加年终总决赛权重\n\n（此为产品demo演示）')">
+              <div><span class="announce-badge">规则</span><span class="announce-date">2024-05-08</span></div>
+              <h4>世界排名积分规则修订说明</h4>
+              <div class="announce-footer"><span class="announce-link">立即查看 ›</span></div>
+            </div>
+            <div class="announce-card" onclick="showModal('📝 会员注册通知','2024年度台球协会会员注册开启\n\n2024年5月1日\n\n2024年度台球协会会员注册即日开始。\n\n注册时间：2024年5月1日-6月30日\n注册方式：线上注册\n\n会员权益包括：\n• 参加协会认证赛事\n• 获得裁判培训机会\n• 参与年度评选活动\n\n（此为产品demo演示）')">
+              <div><span class="announce-badge">通知</span><span class="announce-date">2024-05-01</span></div>
+              <h4>2024年度台球协会会员注册开启</h4>
+              <div class="announce-footer"><span class="announce-link">立即查看 ›</span></div>
+            </div>
+          </div>
+          <!-- Partners -->
+          <div class="content-panel" id="news-partners">
+            <div class="partner-card" onclick="openPanEncyclopedia()">
+              <div class="partner-top">
+                <div class="partner-avatar"><img src="https://i.pravatar.cc/150?u=panxiaoting" alt="Pan"></div>
+                <div class="partner-info">
+                  <div class="partner-header">
+                    <h4>潘晓婷</h4>
+                    <div class="partner-tags"><span class="partner-tag">10届世界冠军</span><span class="partner-tag">技术流大师</span></div>
+                  </div>
+                  <div class="partner-role">首席导师 / 九球天后</div>
+                  <p class="partner-bio">"中国桌球界传奇，首位亚运会女子九球金牌得主，职业生涯曾获得10个世界冠军头衔。"</p>
+                </div>
+              </div>
+              <div class="partner-footer"><button class="partner-btn" onclick="event.stopPropagation();openPanEncyclopedia()">导师百科</button></div>
+            </div>
+            <div class="partner-card" onclick="showModal('👑 斯蒂芬·亨德利','斯蒂芬·亨德利（Stephen Hendry）\n\n客座教授 / 台球皇帝\n\n斯诺克历史上最伟大的球员之一，获得过7次世锦赛冠军，以追求极致的精准闻名。\n\n🏆 主要成就：\n• 7次世锦赛冠军\n• 18个三大赛冠军\n• 775杆破百\n• 11杆147满分杆\n\n（此为产品demo演示）')">
+              <div class="partner-top">
+                <div class="partner-avatar"><img src="https://i.pravatar.cc/150?u=hendry" alt="H"></div>
+                <div class="partner-info">
+                  <div class="partner-header">
+                    <h4>斯蒂芬·亨德利</h4>
+                    <div class="partner-tags"><span class="partner-tag">7次世锦赛冠军</span></div>
+                  </div>
+                  <div class="partner-role">客座教授 / 台球皇帝</div>
+                  <p class="partner-bio">"斯诺克历史上最伟大的球员之一，获得过7次世锦赛冠军，以追求极致的精准闻名。"</p>
+                </div>
+              </div>
+              <div class="partner-footer"><button class="partner-btn" onclick="event.stopPropagation();showModal('👑 斯蒂芬·亨德利','斯蒂芬·亨德利\n\n客座教授 / 台球皇帝\n\n斯诺克历史上最伟大的球员之一，获得过7次世锦赛冠军。\n\n（此为产品demo演示）')">导师百科</button></div>
+            </div>
+            <div class="partner-card" onclick="showModal('✨ 张镇辉','张镇辉\n\n高级顾问\n\n活跃于中式台球赛场的平衡大师，专注于杆法与发力的平衡教学。\n\n🏆 主要成就：\n• 中式台球名将\n• 多年教学经验\n\n（此为产品demo演示）')">
+              <div class="partner-top">
+                <div class="partner-avatar"><img src="https://i.pravatar.cc/150?u=zhangzhenhui" alt="Z"></div>
+                <div class="partner-info">
+                  <div class="partner-header">
+                    <h4>张镇辉</h4>
+                    <div class="partner-tags"><span class="partner-tag">中式台球名将</span></div>
+                  </div>
+                  <div class="partner-role">高级顾问</div>
+                  <p class="partner-bio">"活跃于中式台球赛场的平衡大师，专注于杆法与发力的平衡教学。"</p>
+                </div>
+              </div>
+              <div class="partner-footer"><button class="partner-btn" onclick="event.stopPropagation();showModal('✨ 张镇辉','高级顾问\n中式台球名将\n\n专注于杆法与发力的平衡教学。\n\n（此为产品demo演示）')">导师百科</button></div>
+            </div>
+            <div class="partner-card" onclick="showModal('🛡️ 宋晓雷','宋晓雷\n\n实战拆解专家\n\n深耕台球教学20年，擅长通过视频复盘拆解职业选手的击球逻辑。\n\n🏆 荣誉：金牌教练\n\n（此为产品demo演示）')">
+              <div class="partner-top">
+                <div class="partner-avatar"><img src="https://i.pravatar.cc/150?u=songxiaolei" alt="S"></div>
+                <div class="partner-info">
+                  <div class="partner-header">
+                    <h4>宋晓雷</h4>
+                    <div class="partner-tags"><span class="partner-tag">金牌教练</span></div>
+                  </div>
+                  <div class="partner-role">实战拆解专家</div>
+                  <p class="partner-bio">"深耕台球教学20年，擅长通过视频复盘拆解职业选手的击球逻辑。"</p>
+                </div>
+              </div>
+              <div class="partner-footer"><button class="partner-btn" onclick="event.stopPropagation();showModal('🛡️ 宋晓雷','实战拆解专家\n金牌教练\n\n深耕台球教学20年。\n\n（此为产品demo演示）')">导师百科</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>首页</span></button>
+    <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>学习</span></button>
+    <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>上课</span></button>
+    <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的</span></button>
+    <div class="home-indicator"></div>
+  </nav>
+</div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-box" id="modalBox" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <button class="modal-back" onclick="closeModal()">‹</button>
+      <span class="modal-header-title" id="modalTitle">详情</span>
+      <div class="modal-spacer"></div>
+    </div>
+    <div class="modal-body" id="modalDesc">内容</div>
+  </div>
+</div>
+
+<!-- Pan Xiaoting Encyclopedia Modal -->
+<div class="pan-modal" id="panModal">
+  <div class="pan-modal-inner">
+    <div class="pan-header">
+      <button class="pan-close" onclick="closePanEncyclopedia()">‹</button>
+      <span style="font-weight:700;color:#fff;font-size:14px">导师百科</span>
+      <div style="width:40px"></div>
+    </div>
+    <div class="pan-hero" style="margin-top:12px">
+      <img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=600&h=800&fit=crop" alt="Pan Xiaoting">
+      <div class="pan-hero-grad"></div>
+      <div class="pan-hero-text">
+        <h2>潘晓婷</h2>
+        <p>九球天后 · 世界冠军</p>
+      </div>
+    </div>
+    <div class="pan-section">
+      <div class="pan-section-title">基本资料</div>
+      <div class="pan-grid">
+        <div class="pan-grid-item"><div class="pan-grid-label">国籍</div><div class="pan-grid-value">中国</div></div>
+        <div class="pan-grid-item"><div class="pan-grid-label">出生地</div><div class="pan-grid-value">山东兖州</div></div>
+        <div class="pan-grid-item"><div class="pan-grid-label">职业</div><div class="pan-grid-value">台球选手</div></div>
+        <div class="pan-grid-item"><div class="pan-grid-label">荣誉头衔</div><div class="pan-grid-value">10次世界冠军</div></div>
+      </div>
+    </div>
+    <div class="pan-section">
+      <div class="pan-section-title">职业生涯</div>
+      <div class="pan-timeline">
+        <div class="pan-timeline-item"><span class="pan-timeline-year">1997</span><p class="pan-timeline-desc">开始接触台球并接受职业训练。</p></div>
+        <div class="pan-timeline-item"><span class="pan-timeline-year">2007</span><p class="pan-timeline-desc">在女子九球世锦赛上折桂，获得职业生涯首个世锦赛冠军。</p></div>
+        <div class="pan-timeline-item"><span class="pan-timeline-year">2010</span><p class="pan-timeline-desc">广州亚运会获女子九球金牌，实现亚运大满贯。</p></div>
+        <div class="pan-timeline-item"><span class="pan-timeline-year">至今</span><p class="pan-timeline-desc">致力于台球运动的推广与青少年教育，被誉为"九球天后"。</p></div>
+      </div>
+    </div>
+    <div class="pan-section">
+      <div class="pan-section-title">技术风格</div>
+      <p class="pan-bio-text">潘晓婷的球风以稳健著称。她对母球的控制力极强，尤其是在一库走位和防守布局上展现出极高的职业水准。她的击球习惯追求完美的身体平衡与出杆节奏。</p>
+      <div class="pan-tags">
+        <span class="pan-tag">极其沉稳</span>
+        <span class="pan-tag">主球控制</span>
+        <span class="pan-tag">节奏感强</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentMainSection = 'knowledge';
+  let currentSub = { knowledge: 'basic', news: 'events' };
+
+  // Switcher
+  function toggleSwitcher() {
+    document.getElementById('switcherDropdown').classList.toggle('show');
+    document.getElementById('switcherBtn').classList.toggle('open');
+  }
+
+  function switchApp(app) {
+    const labels = { billiards: '台球', english: '英语', women: '女性成长' };
+    document.getElementById('switcherLabel').textContent = labels[app];
+    document.querySelectorAll('.switcher-opt').forEach(el => el.classList.remove('active'));
+    document.querySelector(`.switcher-opt[data-app="${app}"]`).classList.add('active');
+    document.getElementById('switcherDropdown').classList.remove('show');
+    document.getElementById('switcherBtn').classList.remove('open');
+    if (app !== 'billiards') {
+      showModal('🔄 应用切换演示', '您已切换到「' + labels[app] + '」\n\n此为产品Demo演示，当前展示的是台球版本内容。\n\n实际产品中各模块将根据所选应用加载不同的课程体系和内容。\n\n点击「返回」继续浏览台球Demo。');
+    }
+  }
+
+  // Close switcher on outside click
+  document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('switcher');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('switcherDropdown').classList.remove('show');
+      document.getElementById('switcherBtn').classList.remove('open');
+    }
+  });
+
+  // Main section switch
+  function switchMainSection(section) {
+    currentMainSection = section;
+    document.querySelectorAll('.main-tab').forEach(el => el.classList.remove('active'));
+    document.querySelector(`.main-tab[data-section="${section}"]`).classList.add('active');
+    
+    // Show underline on active tab
+    document.querySelectorAll('.main-tab-underline').forEach(el => el.remove());
+    const activeTab = document.querySelector(`.main-tab[data-section="${section}"]`);
+    const underline = document.createElement('div');
+    underline.className = 'main-tab-underline';
+    activeTab.appendChild(underline);
+
+    document.getElementById('knowledgeTabContent').style.display = section === 'knowledge' ? 'block' : 'none';
+    document.getElementById('newsTabContent').style.display = section === 'news' ? 'block' : 'none';
+
+    if (!currentSub[section]) {
+      const first = document.querySelector(`#${section}SubTabs .sub-btn:first-child`);
+      if (first) switchSub(section, first.dataset.sub);
+    } else {
+      switchSub(section, currentSub[section]);
+    }
+    document.getElementById('mainContent').scrollTop = 0;
+  }
+
+  // Sub tab switch
+  function switchSub(section, sub) {
+    currentSub[section] = sub;
+    document.querySelectorAll(`#${section}SubTabs .sub-btn`).forEach(el => {
+      el.classList.remove('active');
+      el.classList.add('inactive');
+    });
+    const btn = document.querySelector(`#${section}SubTabs .sub-btn[data-sub="${sub}"]`);
+    if (btn) {
+      btn.classList.add('active');
+      btn.classList.remove('inactive');
+    }
+    document.querySelectorAll(`#${section}Content .content-panel`).forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(`${section}-${sub}`);
+    if (target) target.classList.add('active');
+  }
+
+  // Event filter
+  function filterEvent(btn) {
+    document.querySelectorAll('.filter-btn').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    // Region picker: only show when '国内' is active
+    var regionPicker = document.getElementById('regionPicker');
+    if (btn.textContent.trim() === '国内') {
+      regionPicker.style.display = 'block';
+    } else {
+      regionPicker.style.display = 'none';
+      // Reset to 全部地区 when hiding
+      document.getElementById('regionBtn').textContent = '全部地区 ▾';
+      document.querySelectorAll('.region-opt').forEach(function(o) { o.classList.remove('active'); });
+      var firstOpt = document.querySelector('.region-opt');
+      if (firstOpt) firstOpt.classList.add('active');
+    }
+  }
+
+  function toggleRegion() {
+    document.getElementById('regionDropdown').classList.toggle('show');
+  }
+
+  // Regional data for each city
+  var cityData = {
+    all: [
+      ['2024 中式台球大师赛开幕','河北','国内','5月17日','1.2w阅读','2024中式台球大师赛在河北开幕。128名选手齐聚争夺首站冠军。\n\n🏆 冠军奖金：50万元\n📍 河北体育馆'],
+      ['全国青少年台球锦标赛收官','北京','国内','5月14日','8.5k阅读','全国青少年台球锦标赛在北京落幕，张镇辉夺得U21组冠军。\n\n覆盖32个省市\n参赛200余人'],
+      ['斯诺克职业联赛总决赛赛况','上海','国内','5月12日','2.1w阅读','斯诺克职业联赛总决赛在上海拉开战幕。\n\n丁俊晖5:2战胜对手晋级四强。']
+    ],
+    bj: [
+      ['北京市台球公开赛即将开赛','北京','北京','今日','3.6k阅读','北京市台球公开赛6月15日在北京工人体育馆开赛！\n\n📋 中式台球·斯诺克·团体赛\n🏆 总奖金：80万元'],
+      ['北京台协发布青少年培养计划','北京','独家','昨天','2.3k阅读','北京台协启动"台球未来星"培养计划。\n\n面向6-18岁青少年\n提供免费基础培训+设备支持'],
+      ['京城台球俱乐部联赛战报','北京','战报','5月13日','5.7k阅读','京城台球俱乐部联赛第三轮战罢。\n\n北京台协队 4:3 朝阳队\n海淀队 5:2 东城队']
+    ],
+    sh: [
+      ['上海国际台球邀请赛筹备中','上海','上海','今日','4.1k阅读','上海国际台球邀请赛7月在东方体育中心举办。\n\n🌍 多国选手参赛\n🏆 总奖金：200万元'],
+      ['上海台球协会举办裁判培训','上海','培训','前天','1.8k阅读','上海台球协会举办2024年度裁判员培训班。\n\n📅 6月10日-15日\n报名截止：5月30日'],
+      ['沪上业余台球联赛火热进行','上海','业余','5月10日','3.2k阅读','2024上海业余台球联赛已进行至第五轮。\n\n浦东队12分\n徐汇队10分']
+    ],
+    gd: [
+      ['粤港澳台球交流赛圆满落幕','广东','广东','昨天','6.2k阅读','2024粤港澳台球交流赛在广州举行。\n\n广东队获得团体冠军\n香港队、澳门队参赛'],
+      ['广东队全国联赛再下一城','广东','战报','5月11日','4.5k阅读','全国台球联赛广东队5:1大胜四川队。\n\n宋晓雷打出单杆138分'],
+      ['深圳台球公开赛报名开启','广东','深圳','5月8日','2.9k阅读','2024深圳台球公开赛开放报名。\n\n🏆 冠军20万元\n📅 6月20日-25日']
+    ],
+    sc: [
+      ['成都台球大师赛精彩纷呈','四川','四川','昨天','5.3k阅读','2024成都台球大师赛在四川体育馆举行。\n\n64名选手参赛\n四川选手表现抢眼'],
+      ['重庆台球队集训备战全国赛','四川','集训','5月9日','1.6k阅读','重庆台球队封闭集训备战全国锦标赛。\n\n重点：走位与防守战术'],
+      ['四川台球协会换届选举','四川','公告','5月6日','2.1k阅读','四川省台球协会完成换届选举。\n\n新任会长：张明远\n任期2024-2028']
+    ],
+    js: [
+      ['江苏台球联赛总决赛预告','江苏','江苏','今日','3.8k阅读','2024江苏台球联赛总决赛6月1日开赛。\n\n🏆 南京队 vs 苏州队\n📍 南京奥体中心'],
+      ['苏州国际斯诺克表演赛','江苏','苏州','5月12日','7.1k阅读','苏州国际斯诺克表演赛，奥沙利文受邀。\n\n现场座无虚席\n🎯 147满分杆！'],
+      ['无锡台球嘉年华活动回顾','江苏','活动','5月5日','2.4k阅读','无锡台球嘉年华圆满结束。\n\n明星互动\n业余挑战赛\n器材展览']
+    ],
+    zj: [
+      ['杭州亚运场馆首办台球赛','浙江','浙江','昨天','4.9k阅读','杭州亚运场馆迎来首个台球赛事！\n\n🥇 首届杭州国际台球公开赛\n12国选手参赛'],
+      ['宁波台球俱乐部联赛启动','浙江','宁波','5月10日','2.2k阅读','2024宁波台球俱乐部联赛启动。\n\n12支俱乐部\n主客场双循环'],
+      ['温州青少年台球基地成立','浙江','教育','5月3日','1.5k阅读','温州首个青少年台球培训基地挂牌。\n\n800平方米\n20张球台']
+    ],
+    hb: [
+      ['石家庄全国台球锦标赛','河北','河北','今日','5.6k阅读','2024全国台球锦标赛在石家庄开赛。\n\n🏆 总奖金100万元\n📅 5月20日-28日'],
+      ['保定台球文化节盛大开幕','河北','保定','5月9日','3.3k阅读','保定台球文化节在保定体育馆开幕。\n\n名人表演赛\n历史展览'],
+      ['唐山台球爱好者交流赛','河北','唐山','5月4日','1.2k阅读','唐山台球爱好者交流赛圆满举办。\n\n128人参赛\n冠军：李伟']
+    ]
+  };
+
+    function renderNews(items) {
+    var el = document.getElementById('news-events');
+    if (!el) return;
+    var h = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var ttl = it[0];
+      var body = it[5] + '\n\n（此为产品demo演示）';
+      h += '<div class="news-card" data-idx="' + i + '"><div class="news-img-wrap"><img src="https://images.unsplash.com/photo-1577744486770-020ab4ca15f6?w=200&h=200&fit=crop&q=' + (i+1) + '" alt="News"></div><div class="news-info"><div class="news-tags"><span class="news-tag">' + it[2] + '</span><span class="news-region">' + it[1] + '</span></div><h4>' + ttl + '</h4><div class="news-meta"><span>' + it[3] + '</span><span>' + it[4] + '</span></div></div></div>';
+    }
+    el.innerHTML = h;
+    // Store data and attach click handlers
+    window._newsData = items;
+    el.querySelectorAll('.news-card').forEach(function(card) {
+      card.onclick = function() {
+        var idx = parseInt(this.getAttribute('data-idx'));
+        var data = window._newsData;
+        if (data && data[idx]) {
+          showModal(data[idx][0], data[idx][5] + '\n\n（此为产品demo演示）');
+        }
+      };
+    });
+  }  function selectRegion(btn, label, _kw) {
+    document.querySelectorAll('.region-opt').forEach(function(e) { e.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('regionBtn').textContent = label + ' ▾';
+    document.getElementById('regionDropdown').classList.remove('show');
+    var m = {'全部地区':'all','北京':'bj','上海':'sh','广东':'gd','四川':'sc','江苏':'js','浙江':'zj','河北':'hb'};
+    var k = m[label] || 'all';
+    if (cityData[k]) renderNews(cityData[k]);
+  }
+
+  // Close region dropdown on outside click  // Close region dropdown on outside click
+  document.addEventListener('click', function(e) {
+    var picker = document.querySelector('.region-picker');
+    if (picker && picker.style.display !== 'none' && !picker.contains(e.target)) {
+      document.getElementById('regionDropdown').classList.remove('show');
+    }
+  });
+
+  // Modal
+  function showModal(title, desc) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('modalOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  // Escape key to close
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeModal(); closePanEncyclopedia(); }
+  });
+
+  // Pan Encyclopedia
+  function openPanEncyclopedia() {
+    document.getElementById('panModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePanEncyclopedia() {
+    document.getElementById('panModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  // Nav items
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', function() {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Init: ensure underline present
+  window.addEventListener('load', function() {
+    const activeMainTab = document.querySelector('.main-tab.active');
+    if (activeMainTab && !activeMainTab.querySelector('.main-tab-underline')) {
+      const ul = document.createElement('div');
+      ul.className = 'main-tab-underline';
+      activeMainTab.appendChild(ul);
+    }
+  });
+</script>
+
+</body>
+</html>
